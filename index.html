@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7 Day Weather Summary powered by RAINFLY</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--navy:#000080;--line:#4a4fb5;--text:#fff;--soft:#c5cbf5;--rain:#7fd8ff}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px;background:var(--navy);color:var(--text);font:16px/1.4 Barlow,system-ui,sans-serif}
+main{max-width:1100px;margin:auto}
+h1{font:700 clamp(1.8rem,5vw,3rem)/1.05 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 8px}
+p{margin:0;color:var(--soft)}
+button{font:inherit;background:none;color:var(--text);border:1px solid var(--soft);border-radius:4px;padding:6px 14px;margin:12px 0;cursor:pointer}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:720px;table-layout:fixed}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+thead th{font-size:1.15rem;border-bottom:2px solid var(--text)}
+th:first-child{width:92px;position:sticky;left:0;background:var(--navy)}
+.temp{font-size:1.5rem;font-weight:700}
+.temp span{color:var(--soft);font-weight:400}
+.rain{color:var(--rain);font-weight:500}
+small{display:block;color:var(--soft);font-size:.85rem}
+a{color:var(--soft)}
+th a{display:block;font-size:.8rem;font-weight:400}
+</style>
+</head>
+<body>
+<main>
+<h1>7 Day Weather Summary<br>powered by RAINFLY</h1>
+<p id="status" role="status">Loading forecasts…</p>
+<button id="refresh">Refresh now</button>
+<div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<p><small>High / low in °F. Rain or snow chance is the higher of the day and night values. Source: National Weather Service.</small></p>
+</main>
+<script>
+const sites=[
+ {name:"Buckeye",lat:38.9232549,lon:-120.814852},
+ {name:"Stumpy",lat:38.889,lon:-120.579},
+ {name:"Loon",lat:38.978,lon:-120.326},
+ {name:"Mc Kinstry",lat:39.069,lon:-120.357}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function getJSON(url){
+ const r=await fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(20000)});
+ if(!r.ok) throw new Error(r.status);
+ return r.json();
+}
+async function load(s){
+ try{
+  if(!s.url) s.url=(await getJSON(`https://api.weather.gov/points/${+s.lat.toFixed(4)},${+s.lon.toFixed(4)}`)).properties.forecast;
+  const p=(await getJSON(s.url)).properties;
+  const days={};
+  for(const x of p.periods){
+   const d=x.startTime.slice(0,10);
+   (days[d]??={})[x.isDaytime?"day":"night"]=x;
+  }
+  s.days=days; s.issued=new Date(p.updateTime); s.failed=false;
+ }catch(e){ s.failed=true; }
+}
+function cell(s,date){
+ const d=s.days?.[date];
+ if(!d) return `<td><small>No data</small></td>`;
+ const main=d.day||d.night;
+ const pop=Math.max(d.day?.probabilityOfPrecipitation?.value??0,d.night?.probabilityOfPrecipitation?.value??0);
+ return `<td><div class="temp">${d.day?d.day.temperature+"°":"–"} <span>/ ${d.night?d.night.temperature+"°":"–"}</span></div>
+ <div>${esc(main.shortForecast)}</div><div class="rain">${pop}% precip</div>
+ <small>Wind ${esc(main.windDirection)} ${esc(main.windSpeed)}</small></td>`;
+}
+function render(){
+ $("head").innerHTML="<tr><th>Day</th>"+sites.map(s=>`<th>${s.name}<a target="_blank" rel="noopener" href="https://forecast.weather.gov/MapClick.php?lat=${s.lat}&lon=${s.lon}">Full forecast</a>${s.failed?`<small>${s.days?"Update failed, showing older data":"Couldn’t load"}</small>`:""}</th>`).join("")+"</tr>";
+ const today=new Date().toLocaleDateString("en-CA",{timeZone:"America/Los_Angeles"});
+ const dates=[...new Set(sites.flatMap(s=>Object.keys(s.days||{})))].filter(d=>d>=today).sort().slice(0,7);
+ $("body").innerHTML=dates.map(date=>{
+  const t=new Date(date+"T12:00");
+  return `<tr><th>${t.toLocaleDateString("en-US",{weekday:"short"})}<small>${t.toLocaleDateString("en-US",{month:"short",day:"numeric"})}</small></th>${sites.map(s=>cell(s,date)).join("")}</tr>`;
+ }).join("");
+}
+let busy=false,last=0;
+async function update(){
+ if(busy) return;
+ busy=true; last=Date.now(); $("status").textContent="Updating forecasts…";
+ await Promise.all(sites.map(load));
+ render();
+ const ok=sites.filter(s=>!s.failed);
+ const fmt=d=>d.toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+ $("status").textContent=ok.length
+  ?`Checked ${fmt(new Date())}. Oldest forecast issued ${fmt(new Date(Math.min(...ok.map(s=>s.issued))))}. ${ok.length} of 4 sites updated.`
+  :"Couldn’t reach the National Weather Service. Check your connection, then select Refresh now.";
+ busy=false;
+}
+$("refresh").onclick=update;
+setInterval(update,30*60*1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-last>10*60*1000)update()});
+update();
+</script>
+</body>
+</html>
