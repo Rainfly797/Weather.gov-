@@ -4,31 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>7 Day Weather Summary powered by RAINFLY</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22%237fd8ff%22/%3E%3Cpath%20d%3D%22M32%2022%2013%2052h38z%22%20fill%3D%22%23ffd23f%22/%3E%3Cpath%20d%3D%22M32%2034%2023%2052h18z%22%20fill%3D%22%23000080%22/%3E%3Cpath%20d%3D%22M5%2037Q14%2015%2032%2012Q50%2015%2059%2037Q50%2031%2041%2034Q32%2028%2023%2034Q14%2031%205%2037z%22%20fill%3D%22%23ff6b4a%22/%3E%3Cg%20fill%3D%22%23000080%22%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2227%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2227%22%20r%3D%222%22/%3E%3Cpath%20d%3D%22M50%208q5%207%200%209q-5-2%200-9zM13%209q5%207%200%209q-5-2%200-9z%22/%3E%3C/g%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--navy:#000080;--line:#4a4fb5;--text:#fff;--soft:#c5cbf5;--rain:#7fd8ff}
 *{box-sizing:border-box}
 body{margin:0;padding:24px 16px;background:var(--navy);color:var(--text);font:16px/1.4 Barlow,system-ui,sans-serif}
-main{max-width:1100px;margin:auto}
-h1{font:700 clamp(1.8rem,5vw,3rem)/1.05 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 8px}
+main{max-width:1280px;margin:auto}
+header{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.logo{width:clamp(64px,14vw,100px);flex:none}
+h1{font:700 clamp(1.7rem,5vw,3rem)/1.1 Fredoka,system-ui,sans-serif;margin:0;color:#ffd23f;text-shadow:3px 3px 0 #ff6b4a}
+h1 small{font-size:.6em;color:#fff;text-shadow:none}
+h1 b{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;margin-left:6px;padding:0 6px;font:700 1.4em/1.4 Arial,Helvetica,sans-serif;color:#7fd8ff}
+h1 b svg{width:2.6em;margin-bottom:-.15em}
 p{margin:0;color:var(--soft)}
 button{font:inherit;background:none;color:var(--text);border:1px solid var(--soft);border-radius:4px;padding:6px 14px;margin:12px 0;cursor:pointer}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:720px;table-layout:fixed}
+table{border-collapse:collapse;width:100%;min-width:1120px;table-layout:fixed}
 th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
 thead th{font-size:1.15rem;border-bottom:2px solid var(--text)}
-th:first-child{width:92px;position:sticky;left:0;background:var(--navy)}
+th:first-child{width:108px;z-index:1;position:sticky;left:0;background:var(--navy)}
 .temp{font-size:1.5rem;font-weight:700}
 .temp span{color:var(--soft);font-weight:400}
 .rain{color:var(--rain);font-weight:500}
 small{display:block;color:var(--soft);font-size:.85rem}
 a{color:var(--soft)}
+.wx{width:64px;height:64px;display:block}
+summary{cursor:pointer;color:var(--soft);font-size:.85rem}
+details p{font-size:.85rem;margin-top:6px}
 th a{display:block;font-size:.8rem;font-weight:400}
 </style>
 </head>
 <body>
 <main>
-<h1>7 Day Weather Summary<br>powered by RAINFLY</h1>
+<header><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#7fd8ff"/><path d="M32 22 13 52h38z" fill="#ffd23f"/><path d="M32 34 23 52h18z" fill="#000080"/><path d="M5 37Q14 15 32 12Q50 15 59 37Q50 31 41 34Q32 28 23 34Q14 31 5 37z" fill="#ff6b4a"/><g fill="#000080"><circle cx="28" cy="27" r="2"/><circle cx="36" cy="27" r="2"/><path d="M50 8q5 7 0 9q-5-2 0-9zM13 9q5 7 0 9q-5-2 0-9z"/></g></svg><h1>7 Day Weather Summary<small>powered by <b><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M4 34C8 12 27 3 50 3s42 9 46 31q-8-7-15.3 0q-7.7-7-15.4 0Q57.7 27 50 34q-7.7-7-15.3 0q-7.7-7-15.4 0Q12 27 4 34z" fill="#ff6b4a"/><path d="M50 3V0M50 33v20a6 6 0 0 1-12 0" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>RAINFLY</b></small></h1></header>
 <p id="status" role="status">Loading forecasts…</p>
 <button id="refresh">Refresh now</button>
 <div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
@@ -61,23 +70,39 @@ async function load(s){
   s.days=days; s.issued=new Date(p.updateTime); s.failed=false;
  }catch(e){ s.failed=true; }
 }
+const cloud='<path d="M18 50a11 11 0 0 1 1-22a15 15 0 0 1 28-2a12 12 0 0 1 0 24z" fill="#dfe4ff"/>';
+const sun='<circle cx="32" cy="32" r="13" fill="#ffd23f"/><path d="M32 6v8M32 50v8M6 32h8M50 32h8M14 14l6 6M44 44l6 6M50 14l-6 6M20 44l-6 6" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/>';
+function art(text){
+ const t=text.toLowerCase().split(" then ")[0];
+ const top=g=>`<g transform="translate(0 -8)">${cloud}</g>${g}`;
+ let g;
+ if(/thunder/.test(t)) g=top('<path d="M34 38 24 52h7l-3 12 14-18h-8l4-8z" fill="#ffd23f"/>');
+ else if(/snow|flurr|sleet|blizzard/.test(t)) g=top('<g fill="#fff"><circle cx="20" cy="50" r="3.5"/><circle cx="32" cy="58" r="3.5"/><circle cx="44" cy="50" r="3.5"/></g>');
+ else if(/rain|shower|drizzle/.test(t)) g=top('<path d="M22 48l-4 11M34 48l-4 11M46 48l-4 11" stroke="#7fd8ff" stroke-width="4" stroke-linecap="round"/>');
+ else if(/fog|haze|smoke/.test(t)) g='<path d="M10 20h44M6 32h44M14 44h44" stroke="#dfe4ff" stroke-width="5" stroke-linecap="round"/>';
+ else if(/partly|mostly sunny|mostly clear/.test(t)) g=`<g transform="translate(14 -6) scale(.8)">${sun}</g>${cloud}`;
+ else if(/cloud|overcast/.test(t)) g=cloud;
+ else if(/wind|breezy|blustery/.test(t)&&!/sunny|clear/.test(t)) g='<path d="M6 24h34a8 8 0 1 0-8-8M6 36h46a8 8 0 1 1-8 8M6 48h20" fill="none" stroke="#dfe4ff" stroke-width="4" stroke-linecap="round"/>';
+ else g=sun;
+ return `<svg class="wx" viewBox="0 0 64 64" aria-hidden="true">${g}</svg>`;
+}
 function cell(s,date){
  const d=s.days?.[date];
  if(!d) return `<td><small>No data</small></td>`;
  const main=d.day||d.night;
  const pop=Math.max(d.day?.probabilityOfPrecipitation?.value??0,d.night?.probabilityOfPrecipitation?.value??0);
- return `<td><div class="temp">${d.day?d.day.temperature+"°":"–"} <span>/ ${d.night?d.night.temperature+"°":"–"}</span></div>
+ return `<td>${art(main.shortForecast)}<div class="temp">${d.day?d.day.temperature+"°":"–"} <span>/ ${d.night?d.night.temperature+"°":"–"}</span></div>
  <div>${esc(main.shortForecast)}</div><div class="rain">${pop}% precip</div>
- <small>Wind ${esc(main.windDirection)} ${esc(main.windSpeed)}</small></td>`;
+ <small>Wind ${esc(main.windDirection)} ${esc(main.windSpeed)}</small><details><summary>Full forecast</summary>${[d.day,d.night].filter(Boolean).map(x=>`<p><b>${esc(x.name)}:</b> ${esc(x.detailedForecast)}</p>`).join("")}</details></td>`;
 }
 function render(){
- $("head").innerHTML="<tr><th>Day</th>"+sites.map(s=>`<th>${s.name}<a target="_blank" rel="noopener" href="https://forecast.weather.gov/MapClick.php?lat=${s.lat}&lon=${s.lon}">Full forecast</a>${s.failed?`<small>${s.days?"Update failed, showing older data":"Couldn’t load"}</small>`:""}</th>`).join("")+"</tr>";
  const today=new Date().toLocaleDateString("en-CA",{timeZone:"America/Los_Angeles"});
  const dates=[...new Set(sites.flatMap(s=>Object.keys(s.days||{})))].filter(d=>d>=today).sort().slice(0,7);
- $("body").innerHTML=dates.map(date=>{
+ $("head").innerHTML="<tr><th>Location</th>"+dates.map(date=>{
   const t=new Date(date+"T12:00");
-  return `<tr><th>${t.toLocaleDateString("en-US",{weekday:"short"})}<small>${t.toLocaleDateString("en-US",{month:"short",day:"numeric"})}</small></th>${sites.map(s=>cell(s,date)).join("")}</tr>`;
- }).join("");
+  return `<th>${t.toLocaleDateString("en-US",{weekday:"long"})}<small>${t.toLocaleDateString("en-US",{month:"short",day:"numeric"})}</small></th>`;
+ }).join("")+"</tr>";
+ $("body").innerHTML=sites.map(s=>`<tr><th>${s.name}<a target="_blank" rel="noopener" href="https://forecast.weather.gov/MapClick.php?lat=${s.lat}&lon=${s.lon}">NWS page</a>${s.failed?`<small>${s.days?"Update failed, older data":"Couldn’t load"}</small>`:""}</th>${dates.map(d=>cell(s,d)).join("")}</tr>`).join("");
 }
 let busy=false,last=0;
 async function update(){
